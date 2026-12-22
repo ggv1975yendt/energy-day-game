@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Да будет свет! ⚡ С Днём энергетика!</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1021;color:white;font:600 16px "Segoe UI",Arial,sans-serif;display:grid;place-items:center;min-height:100svh;user-select:none}main{width:min(100vw,177.68svh);position:relative;container-type:inline-size;overflow:hidden;box-shadow:0 0 90px #28457655}
+#scene{position:relative;aspect-ratio:1672/941;overflow:hidden}#art{width:100%;height:100%;position:absolute;inset:0}img,svg,canvas{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.end{opacity:0}.won .end{opacity:1;animation:flash .65s linear}
+@keyframes flash{0%,30%,56%{opacity:0}16%,45%,100%{opacity:1}}
+#board{touch-action:none;pointer-events:auto;overflow:visible}
+#hero{display:none}
+#tip{position:absolute;left:3%;bottom:5%;width:37%;background:linear-gradient(140deg,#192b46f7,#0b1428f7);border: .16cqw solid #ffca65;border-radius:1.55cqw;box-shadow:0 .45cqw 0 #080e20aa, inset 0 0 0 .28cqw #ffffff0a;padding:1.12cqw 1.65cqw;font-size:1.37cqw;line-height:1.32;text-shadow:0 2px 3px #0007}
+#tip:before{content:'';position:absolute;bottom:100%;left:18%;border:1cqw solid transparent;border-bottom:1.1cqw solid #ffca65}
+strong{color:#ffd26e;font-size:1.9cqw;display:block;margin-bottom:.3cqw;font-weight:800}
+nav{display:flex;position:absolute;top:3%;left:1.5%;gap:.6cqw}
+button{color:white;cursor:pointer;font:inherit;border:0;background:none;touch-action:manipulation}
+nav button{width:3.4cqw;height:3.4cqw;border:1px solid #ffffff69;border-radius:50%;background:#0b1737cc;box-shadow:0 3px 6px #0005;padding:.74cqw}
+button svg{position:static}button:hover{filter:brightness(1.25)}button:focus-visible,.port:focus-visible{outline:3px solid white;outline-offset:2px}
+#power{position:absolute;left:68.9%;top:86.9%;transform:translate(-50%,-50%);border-radius:1.1cqw;padding:.63cqw 1.65cqw;font-weight:900;font-size:1.55cqw;color:#301602;background:linear-gradient(#fff087,#ffac1d);border:.2cqw solid #562901;box-shadow:0 .3cqw #a34a08,0 .6cqw .8cqw #0009,inset 0 2px white;white-space:nowrap;animation:pulse 1.5s infinite}
+@keyframes pulse{50%{filter:drop-shadow(0 0 10px orange)}}
+.won #board{display:none}.port{cursor:grab;pointer-events:all}.port:hover .halo,.selected .halo{opacity:1}.halo{opacity:0;transition:.15s}
+.oops #art,.oops #hero{animation:shake .35s}
+@keyframes shake{25%,75%{translate:-.5%}50%{translate:.5%}}
+@media(max-aspect-ratio:1/1){
+main{width:min(100vw,73svh)}#scene{aspect-ratio:900/910}#art{width:185.778%;height:103.407%;left:-79.6%;top:-1%}
+#hero{display:block;position:relative;height:36cqw;overflow:hidden;background:#101b34}
+#hero img{width:130%;height:auto;top:-2%;left:-7%;mask-image:linear-gradient(90deg,black 24%,transparent 34%)}
+#tip{left:36%;width:63%;top:11.5cqw;bottom:auto;background:none;border:0;padding:0 2cqw;font-size:3.45cqw;box-shadow:none}#tip:before{display:none}strong{font-size:4.4cqw;margin-bottom:1cqw}
+nav{top:1.5cqw;right:3%;left:auto;gap:2cqw}nav button{width:8.6cqw;height:8.6cqw;padding:1.7cqw}
+#power{font-size:3.6cqw;padding:1.55cqw 3.5cqw;border-radius:2cqw}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main id="game">
+<div id="hero"></div>
+<div id="scene"><div id="art">
+<img id="start" alt="Жека у погасшей вывески на заснеженной крыше" src="START_IMG">
+<img id="finish" class="end" alt="С Днём энергетика!" src="END_IMG">
+<svg id="board" viewBox="0 0 1672 941" aria-label="Щиток с тремя парами проводов">
+<defs>
+<filter id="soft"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="grain"><feTurbulence baseFrequency=".36" numOctaves="3" stitchTiles="stitch"/></filter>
+<radialGradient id="metal"><stop stop-color="#393339"/><stop offset="1" stop-color="#2c272c"/></radialGradient>
+<radialGradient id="arcLight"><stop stop-color="white"/><stop offset=".18" stop-color="#fff5a4" stop-opacity=".96"/><stop offset=".48" stop-color="#ffac29" stop-opacity=".54"/><stop offset="1" stop-color="#ff6100" stop-opacity="0"/></radialGradient></defs>
+<g id="patch"></g><g id="lines"></g><g id="ports"></g><g id="arc" pointer-events="none"></g>
+</svg>
+<button id="power" hidden>ϟ Включить вывеску</button>
+</div></div>
+<div id="tip" role="status"><strong id="headline"></strong><span id="note"></span></div>
+<nav>
+<button id="sound" aria-label="Выключить звук" title="Звук"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-5v16l-5-5H3z" fill="white"/><path id="waves" d="M16 8q4 4 0 8M19 4q8 8 0 16"/></svg></button>
+<button id="reset" title="Сыграть заново" aria-label="Сыграть заново"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8.5 8.5 0 1 1 1.8 8M4 4v6h6"/></svg></button>
+</nav>
+<canvas id="sky"></canvas>
+</main>
+<script>
+const $=id=>document.getElementById(id),game=$('game'),board=$('board'),power=$('power')
+for(const id of ['start','finish']){let copy=$(id).cloneNode();copy.removeAttribute('id');copy.alt='';$('hero').append(copy)}
+const colors=[['#750c0a','#fd2017','#ff9985','Красный'],['#995000','#ffb900','#fff590','Жёлтый'],['#00546e','#00c9ec','#a8ffff','Голубой']]
+const ends=[0,1,2,2,0,1].map((c,i)=>({c,i,x:i<3?1060:1246,y:[606,686,761,613,687,766][i],side:i<3?-1:1}))
+let done=new Set(),sel=null,drag=null,ghost=null,muted=false,ac,win=false
+function tone(f,d=.12,t=0,type='sine'){
+ if(muted||!window.AudioContext)return
+ ac??=new AudioContext();if(ac.state==='suspended')ac.resume()
+ let o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t
+ o.type=type;o.frequency.value=f;o.connect(v);v.connect(ac.destination)
+ v.gain.setValueAtTime(.001,s);v.gain.exponentialRampToValueAtTime(.13,s+.012);v.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.02)
+}
+$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-label',muted?'Включить звук':'Выключить звук');$('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 4q8 8 0 16');if(muted){ac?.close();ac=null}else tone(680)}
+function say(h,n){$('headline').textContent=h;$('note').textContent=n}
+function hint(){
+ let n=done.size
+ say(['Зажжём праздник?','Есть контакт! Ещё две пары.','Осталась одна пара!','Всё готово, коллега!'][n],n===3?'Жми на рубильник!':sel?'Теперь выбери второй конец того же цвета.':n?'Соедини оставшиеся провода по цветам.':'Соедини провода одного цвета в щитке.')
+}
+function path(d,color,w,dy=0){return '<path d="'+d+'" stroke="'+color+'" stroke-width="'+w+'" transform="translate(0 '+dy+')" fill="none" stroke-linecap="round"/>'}
+function cable(d,c){
+ let [a,b,l]=colors[c]
+ return path(d,'#100d13bb',29,4)+path(d,a,26)+path(d,b,21,-1)+path(d,l,4,-7)+path(d,'#ffffffaa',1.6,-7)
+}
+function join(p,q){
+ let x=[1090,1210,1140][p.c],y=(p.y+q.y)/2,[a,b,l]=colors[p.c]
+ let d='M987 '+[613,694,774][p.c]+' C1040 '+(p.y-6)+' '+(x-40)+' '+y+' '+x+' '+y+' S1265 '+(q.y-5)+' 1318 '+[691,772,616][p.c]
+ return cable(d,p.c)+'<g transform="translate('+x+' '+y+')"><rect x="-25" y="-17" width="50" height="34" rx="8" fill="'+b+'" stroke="'+a+'" stroke-width="4"/><path d="M-15 -16v32M15 -16v32" stroke="'+a+'" stroke-width="4"/><path d="M-20 -10h40" stroke="'+l+'" stroke-width="4"/></g>'
+}
+function draw(){
+ let html='',buttons='';$('patch').innerHTML=ends.filter(p=>done.has(p.c)||ghost&&p===sel).map(p=>'<rect x="'+(p.side<0?1002:1196)+'" y="'+(p.y-31)+'" width="110" height="62" rx="14" fill="url(#metal)" filter="url(#soft)"/>').join('')
+ for(let p of ends)if(!done.has(p.c)){
+ 
+ buttons+='<g class="port '+(p===sel?'selected':'')+'" data-id="'+p.i+'" tabindex="0" role="button" aria-label="'+colors[p.c][3]+(p.side<0?' слева':' справа')+'" transform="translate('+p.x+' '+p.y+')"><rect x="-80" y="-37" width="160" height="74" fill="transparent"/><circle class="halo" r="30" fill="#ffffff1a" stroke="#fff4b4" stroke-width="4" stroke-dasharray="7 5"/></g>'
+ }
+ for(let p of ends.slice(0,3))if(done.has(p.c))html+=join(p,ends.find(q=>q.side===1&&q.c===p.c))
+ if(ghost&&sel)html+=cable('M'+(sel.side<0?987:1318)+' '+[613,694,774,616,691,772][sel.i]+' Q'+sel.x+' '+sel.y+' '+ghost.x+' '+ghost.y,sel.c)
+ $('lines').innerHTML=html
+ if(!drag)$('ports').innerHTML=buttons
+ power.hidden=done.size!==3||win
+}
+let arcFrame
+function clearArc(){
+ cancelAnimationFrame(arcFrame)
+ $('arc').replaceChildren()
+}
+function sparkAt(p){
+ clearArc()
+ const arc=$('arc'),start=performance.now()
+ arc.setAttribute('transform','translate('+(p.x-p.side*13)+' '+p.y+')')
+ const particles=Array.from({length:28},(_,i)=>{
+  let angle=(i+random())*Math.PI/14,speed=60+random()*118
+  return {x:speed*Math.cos(angle),y:speed*Math.sin(angle)-38,life:320+random()*310}
+ })
+ function paint(t){
+  let age=Math.max(0,t-start)
+  if(age>640){clearArc();return}
+  let glow=Math.max(0,1-age/325)
+  let html='<circle r="88" fill="url(#arcLight)" opacity="'+glow+'"/>'
+  for(let {x,y,life} of particles){
+   let u=reduce?.25:age/life
+   if(u>=1)continue
+   let v=Math.max(0,u-.14),a=u*(1.55-.55*u),b=v*(1.55-.55*v)
+   let d='M'+(x*b)+' '+(y*b+85*v*v)+' L'+(x*a)+' '+(y*a+85*u*u)
+   html+='<g opacity="'+(1-u*u)+'">'+path(d,'#ff7b13',6)+path(d,'#ffef7b',3.6)+path(d,'white',1.8)+'</g>'
+  }
+  arc.innerHTML=html
+  arcFrame=requestAnimationFrame(paint)
+ }
+ paint(start)
+}
+function choose(p){
+ if(!p||win||done.has(p.c))return
+ if(!sel||sel===p||sel.side===p.side){sel=sel===p?null:p;tone(400,.07);hint()}
+ else if(sel.c===p.c){clearArc();done.add(p.c);sel=null;tone(160,.05,0,'triangle');tone(440+done.size*120,.24,.06);hint()}
+ else{sparkAt(p);tone(135,.23,0,'triangle');sel=null;say('Ой, цвета разные!','Попробуй ещё раз.');game.classList.remove('oops');void game.offsetWidth;game.classList.add('oops')}
+ draw()
+}
+function point(e){return new DOMPoint(e.clientX,e.clientY).matrixTransform(board.getScreenCTM().inverse())}
+function hit(v){return ends.find(p=>!done.has(p.c)&&Math.abs(v.x-p.x)<91&&Math.abs(v.y-p.y)<39)}
+board.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ let v=point(e),p=hit(v);if(!p){sel=null;hint();draw();return}
+ drag={id:e.pointerId,v,p,old:sel};board.setPointerCapture(e.pointerId)
+}
+board.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ let v=point(e);if(ghost||Math.hypot(v.x-drag.v.x,v.y-drag.v.y)>14){sel=drag.p;ghost=v;draw()}
+}
+board.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ let {p,old}=drag,q=hit(point(e)),moved=ghost||q&&q!==p
+ drag=ghost=null;sel=moved?p:old
+ if(moved&&(!q||q===p)){hint();draw()}else choose(moved?q:p)
+}
+board.onpointercancel=()=>{drag=ghost=sel=null;hint();draw()}
+board.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(ends[e.target.dataset.id]);(sel?$('ports').querySelector('[data-id="'+ends.find(q=>q.c===sel.c&&q!==sel).i+'"]'):$('ports').firstChild||power)?.focus()}}
+const sky=$('sky'),ctx=sky.getContext('2d'),random=Math.random
+let sparks=[],next=0,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
+function resize(){sky.width=game.clientWidth;sky.height=game.clientHeight}
+new ResizeObserver(resize).observe(game);resize()
+const flakes=Array.from({length:85},()=>[random(),random(),random()+.25])
+function fireworks(){
+ if(muted||!window.AudioContext)return
+ ac??=new AudioContext()
+ if(ac.state==='suspended')ac.resume()
+ const rate=ac.sampleRate,buffer=ac.createBuffer(2,Math.ceil(rate*5.6),rate)
+ const left=buffer.getChannelData(0),right=buffer.getChannelData(1)
+ for(let n=0;n<8;n++){
+  const start=Math.round((.48+.6*n)*rate),pan=random()*.6+.2
+  function add(i,v){left[i]+=v*(1-pan);right[i]+=v*pan}
+  if(n%2===0){
+   let phase=0,pitch=640+random()*290
+   for(let i=0;i<.39*rate;i++){
+    const u=i/(.39*rate)
+    phase+=2*Math.PI*(pitch+800*u+22*Math.sin(36*u))/rate
+    add(start-Math.round(.42*rate)+i,.045*Math.sin(phase)*Math.sin(Math.PI*u)**2)
+   }
+  }
+  let bass=0,mid=0,phase=0,f=48+random()*30
+  for(let i=0;i<.88*rate;i++){
+   const t=i/rate,noise=random()*2-1
+   bass+=(noise-bass)*900/rate
+   mid+=(noise-mid)*8500/rate
+   phase+=2*Math.PI*(f+110*Math.exp(-32*t))/rate
+   add(start+i,(1.6*bass+.28*Math.sin(phase))*Math.exp(-7*t)+.64*mid*Math.exp(-24*t)+.33*noise*Math.exp(-110*t))
+  }
+  for(let k=0;k<23;k++){
+   let at=start+Math.floor((.075+random()*.46)*rate),amp=.035+random()*.15
+   for(let i=0;i<.043*rate;i++)add(at+i,amp*(random()*2-1)*Math.exp(-145*i/rate))
+  }
+ }
+ const source=ac.createBufferSource()
+ source.buffer=buffer
+ source.connect(ac.destination)
+ source.start()
+}
+function frame(t){
+ const w=sky.width,h=sky.height;ctx.clearRect(0,0,w,h)
+ if(win&&t>next){
+ next=t+600;let x=random()*w,y=random()*h*.38,col=['#fff5b0','#50edff','#ffbf44','#ff809d'][Math.floor(random()*4)]
+ for(let i=0;i<58;i++){let a=random()*6.28,r=(.03+.19*random())*w;sparks.push({x,y,vx:r*Math.cos(a),vy:r*Math.sin(a),col,t})}
+ }
+ sparks=sparks.filter(p=>t-p.t<1200)
+ for(let p of sparks){
+ let a=(t-p.t)/1200,b=a-.035
+ ctx.globalAlpha=1-a;ctx.strokeStyle=p.col;ctx.lineWidth=2;ctx.beginPath()
+ for(let u of [b,a])ctx.lineTo(p.x+p.vx*u*(2-u),p.y+p.vy*u*(2-u)+h*.18*u*u)
+ ctx.stroke()
+ }
+ ctx.fillStyle='white';ctx.globalAlpha=.72
+ for(let [x,y,z] of flakes){
+ let X=(x+.02*Math.sin(t*.00065+y*10))*w,Y=(y+t*.00009*z)%1*h
+ if(X>w*.42&&Y<h*.94||w<h)continue
+ ctx.beginPath();ctx.arc(X,Y,z*w*.0017,0,7);ctx.fill()
+ }
+ requestAnimationFrame(frame)
+}
+if(!reduce)requestAnimationFrame(frame)
+power.onclick=()=>{
+ next=performance.now()+480;win=true;game.classList.add('won');power.hidden=true
+ say('С Днём энергетика!','Пусть в жизни всегда будет свет, в душе — тепло, а энергия никогда не заканчивается!')
+ fireworks()
+ ;[392,523,659,784,659,784,1047].forEach((f,i)=>tone(f,i===6?1.4:.46,.12+i*.155))
+
+}
+$('reset').onclick=()=>{
+ ac?.close();ac=null;win=false;game.className='';sparks=[];clearArc();sel=drag=ghost=null;done.clear();hint();draw()
+}
+
+hint();draw()
+</script></html>
