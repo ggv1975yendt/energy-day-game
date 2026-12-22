@@ -1,0 +1,245 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Зажги ёлку! • Джек Энерджи</title>
+<style>
+body{background-image:url(data:image/png;base64,SQUARE_IMG);background-position:center;background-size:cover}
+*{box-sizing:border-box}body{margin:0;background-color:#091537;color:#fff;font:600 17px/1.35 "Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none}main{position:relative;height:100dvh;background:linear-gradient(90deg,#061230df,transparent 44%),linear-gradient(0deg,#07112c77,transparent 23%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header{position:absolute;left:5%;top:7%;width:26%;pointer-events:none;text-shadow:0 3px 8px #081535}
+b{color:#ffd679;letter-spacing:.14em;font-size:clamp(12px,1.15vw,19px);text-transform:uppercase}h1{font:1000 min(6.1vw,10vh)/.98 'Arial Black','Segoe UI',sans-serif;letter-spacing:-.055em;margin:3vh 0;text-shadow:0 5px #172554,0 8px 20px #0006}em{display:block;color:#ffcf54;font-style:normal}
+p{font-size:clamp(16px,1.47vw,26px);max-width:16em;margin:0 0 3vh;line-height:1.45}
+aside,nav,button,footer{display:flex;align-items:center;justify-content:center;gap:12px}
+aside,button,footer{background:linear-gradient(#1a3562f2,#091933f5);border:1px solid #a4d5ff60;box-shadow:0 4px 14px #0004;border-radius:32px;color:#fff}
+aside{padding:10px 19px;width:max-content;font-size:20px}#bulbs{display:flex;gap:6px}i{width:17px;height:20px;border-radius:50% 50% 40% 40%;border:2px solid #acc6df;position:relative;margin-bottom:4px}i:after{content:'';position:absolute;top:106%;width:65%;left:17%;height:4px;background:#acc6df;border-radius:2px}i.on{background:#ffdf62;box-shadow:0 0 13px #ffc14a;border-color:#fff8bb}
+nav{position:absolute;right:3%;top:4%}button{width:48px;height:48px;cursor:pointer;font:inherit;touch-action:manipulation}button:hover{background:#345783}svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+footer{position:absolute;left:50%;bottom:2%;transform:translateX(-50%);white-space:nowrap;gap:18px;padding:4px}footer button{width:41px;height:41px;background:#ffffff16;border:none;box-shadow:none}
+#again{display:none;width:auto;padding:0 24px;color:#181d38;background:#ffd064;font-weight:bold}
+.win #again{display:flex}.win aside{display:none}
+@media(max-aspect-ratio: 6/5){
+main{background-image:linear-gradient(#071738ec,transparent 45%,transparent 80%,#09153688)}
+header{top:2%;left:4%;width:92%}b{font-size:11px}h1{font-size:clamp(25px,7vw,48px);margin:4px 0 7px}em{display:inline}
+p{max-width:100%;font-size:clamp(13px,3.8vw,19px);margin:0}nav{top:2%;gap:6px}button{width:37px;height:37px}aside{margin-top:9px;font-size:15px;padding:6px 12px}i{height:14px;width:13px;border-width:1px}footer{font-size:14px}#again{margin-top:8px}
+}
+@media(max-height:500px){header{top:3%;left:3%}p{font-size:13px}aside{transform:scale(.75);transform-origin:left top}footer{font-size:12px;gap:6px}footer button{width:28px;height:28px}}
+
+#again{pointer-events:auto}
+.win h1{font-size:min(5.1vw,9vh)}
+@media(max-aspect-ratio:6/5){.win h1{font-size:min(7vw,48px);margin-top:12px}body{background-size:cover;background-position:79% center} main{background-image:linear-gradient(#071738fa,#071738bb 22%,transparent 55%,#09153655)}}
+</style>
+<main><canvas aria-label="Объёмная новогодняя ёлка"></canvas>
+<header><b>ϟ Джек Энерджи</b><h1>Зажги <em>ёлку!</em></h1>
+<p>Крути ёлку и нажимай на тёмные лампочки, чтобы заменить их.</p>
+<aside aria-live="polite"><span id="bulbs"></span><span id="count"></span></aside>
+<button id="again">Сыграть ещё</button></header>
+<nav><button id="sound" aria-label="Выключить звук"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="white"/><path id="waves" d="M16 8q4 4 0 8M19 4q8 8 0 16"/></svg></button>
+<button id="reset" aria-label="Начать заново"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1.8 8M4 4v6h6"/></svg></button></nav>
+<footer><button id="left" aria-label="Повернуть влево"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="label">Вращать ёлку</span><button id="right" aria-label="Повернуть вправо"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></footer></main>
+<script>
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),c=cv.getContext('2d'),tree=document.createElement('canvas'),g=tree.getContext('2d'),tau=Math.PI*2,{sin,cos,random}=Math
+let seed=757,rnd=()=>((seed=seed*16807%2147483647)/2147483647)
+function oval(k,x,y,w,h,col){k.fillStyle=col;k.beginPath();k.ellipse(x,y,w,h,0,0,tau);k.fill()}
+function line(k,x,y,X,Y,col,w){k.strokeStyle=col;k.lineWidth=w;k.beginPath();k.moveTo(x,y);k.lineTo(X,Y);k.stroke()}
+function grad(k,x,y,r,...cols){let v=k.createRadialGradient(x,y,0,x,y,r);cols.forEach((s,i)=>v.addColorStop(i/(cols.length-1),s));return v}
+function glow(k,x,y,r,col){oval(k,x,y,r,r,grad(k,x,y,r,col+'b0',col+'45',col+'00'))}
+function branch(n){
+ let pic=document.createElement('canvas');pic.width=340;pic.height=230
+ let b=pic.getContext('2d');b.translate(170,38);b.lineCap='round'
+ for(let i=0;i<19;i++){
+ let x=(rnd()-.5)*230,y=55+rnd()*55-Math.abs(x)*.37
+ let col=['#042629','#043537','#075149','#096052','#087363'][Math.floor(i/4)]
+ for(let j=0;j<90;j++){
+ let t=rnd(),s=rnd()-.5,xx=x*t,yy=y*t
+ line(b,xx,yy,xx+s*(76-35*t)+x*.19,yy+12+rnd()*35,col,3+rnd()*5)
+ }
+ for(let j=0;j<35;j++){
+ let t=rnd()
+ line(b,x*t,y*t,x*t+(rnd()-.5)*48+x*.25,y*t+14+rnd()*28,i<10?'#11705e':'#27947a',1.8)
+ }
+ }
+ if(n%3!==0){
+ for(let j=0;j<4;j++){
+ let x=(rnd()-.5)*165,y=rnd()*45+12
+ for(let i=0;i<10;i++){
+ let dx=(rnd()-.5)*76,dy=rnd()*16+dx*.13,r=6+rnd()*13
+ oval(b,x+dx,y+dy+6,r,r*.75,'#5593b7');oval(b,x+dx,y+dy,r,r*.72,'#b3dcf4');oval(b,x+dx,y+dy-5,r*.86,r*.5,'#edfaff')
+ }
+ }
+ }
+ return pic
+}
+const textures=Array.from({length:16},(_,i)=>branch(i)),rings=[],lamps=[],balls=[],palette=['#ff374f','#ffd23d','#50eeff','#ff7bac','#7bff89']
+for(let j=0;j<16;j++){
+ let y=630-j*39,r=y*.35+9,N=Math.round(7+y/35),row=[]
+ for(let i=0;i<N;i++)row.push({a:tau*i/N+j*2.4,r:r*(.88+rnd()*.15),y:y+rnd()*15,pic:textures[Math.floor(rnd()*16)],w:62+y*.155})
+ rings.push(row)
+}
+for(let j=0;j<6;j++){
+ let N=8+j*4
+ for(let i=0;i<N;i++){
+ let a=tau*(i+.33)/N+j*.68
+ lamps.push({j,i,a,N,col:palette[(i+j*3)%5]})
+ if(i%2===0)balls.push({a:a+2.2/N,y:163+j*95+rnd()*17,col:['#ff343f','#fbc142','#459fff'][Math.floor(rnd()*3)]})
+ }
+}
+
+let muted=false,ac
+function tone(f,d=.12,t=0,type='sine'){
+ if(muted||!window.AudioContext)return
+ ac??=new AudioContext();if(ac.state==='suspended')ac.resume()
+ let o=ac.createOscillator(),v=ac.createGain(),s=ac.currentTime+t
+ o.type=type;o.frequency.value=f;o.connect(v);v.connect(ac.destination)
+ v.gain.setValueAtTime(.001,s);v.gain.exponentialRampToValueAtTime(.13,s+.012);v.gain.exponentialRampToValueAtTime(.001,s+d);o.start(s);o.stop(s+d+.02)
+}
+$('sound').onclick=()=>{muted=!muted;$('sound').setAttribute('aria-label',muted?'Включить звук':'Выключить звук');$('waves').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 4q8 8 0 16');if(muted){ac?.close();ac=null}else tone(680)}
+let W,H,d,S,X,Y,theta=0,target=0,dirty=true,broken=[],fixed=0,won=false,drag=null,flash=null,prev=0,turn=0
+const main=document.querySelector('main'),title=document.querySelector('h1'),msg=document.querySelector('p'),intro=msg.textContent
+function resize(){
+ W=cv.clientWidth;H=cv.clientHeight;d=Math.min(2,devicePixelRatio)
+ cv.width=tree.width=W*d;cv.height=tree.height=H*d
+ let narrow=W/H<=1.2,top=narrow?document.querySelector('header').getBoundingClientRect().bottom+6:12
+ let bottom=H-document.querySelector('footer').getBoundingClientRect().top
+ S=Math.min((H-top-bottom)/840,W/(narrow?655:1030))
+ X=W*(narrow?.5:.55);Y=top+(H-top-bottom-840*S)/2+77*S
+ c.setTransform(d,0,0,d,0,0);dirty=true
+}
+function project(a,r,y){
+ let z=cos(a+theta)*r,f=1750/(1750-z)
+ return {x:sin(a+theta)*r*f,y:(y-355)*f+355,z,f}
+}
+function bead(x,y,r,col){
+ oval(g,x,y+3,r+1,r+1,'#00132588')
+ oval(g,x,y,r,r,grad(g,x-r*.34,y-r*.44,1.56*r,'#fffada',col,col,'#280f38'))
+ oval(g,x-r*.33,y-r*.42,r*.19,r*.15,'white')
+}
+function bulb(l){
+ let {x,y,f}=l.pos
+ g.save();g.translate(x,y);g.scale(f,f)
+ let off=l.off,col=won?l.col:'#ffc14c'
+ if(!off)glow(g,0,0,won?46:32,col)
+ g.fillStyle='#132038';g.fillRect(-6,-19,12,13)
+ for(let i=0;i<3;i++)line(g,-6,-17+i*3,6,-17+i*3,'#d7ad60',1.8)
+ if(off){
+ oval(g,0,1,13,16,'#0c1826');oval(g,0,1,11,14,'#bed1df');oval(g,0,1,9.3,12.5,grad(g,-6,-6,19,'#637284','#192435','#080d1c'))
+ g.strokeStyle='#e8f4ff';g.lineWidth=1.6;g.beginPath();g.moveTo(2,-9);g.lineTo(-3,0);g.lineTo(3,-1);g.lineTo(-2,10);g.stroke()
+ }else{
+ oval(g,0,0,8.5,11,col);oval(g,0,0,6.1,8.6,won?'#ffffffd9':'#fff7c0');oval(g,-2,-3,3,4,'#fff')
+ }
+ g.restore()
+}
+function cord(j,a){return project(a,68+j*35,105+j*95+13*sin(4*a+j))}
+function render(){
+ g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,tree.width,tree.height)
+ g.setTransform(S*d,0,0,S*d,X*d,Y*d);g.lineCap='round'
+ oval(g,0,709,310,47,grad(g,0,709,310,'#001939eb','#00163899','#00153300'))
+ g.fillStyle='#452339';g.fillRect(-31,565,62,143)
+ for(let row of rings){
+ let view=row.map(b=>({...b,...project(b.a,b.r,b.y)})).sort((a,b)=>a.z-b.z)
+ for(let o of view){
+ g.save();g.translate(o.x,o.y);g.rotate(-sin(o.a+theta)*.49)
+ let w=o.w*o.f
+ g.drawImage(o.pic,-w*.5,-w*.17,w,w*.69);g.restore()
+ }
+ }
+ for(let j=0;j<6;j++){
+ g.beginPath()
+ for(let i=0;i<=110;i++){
+ let a=-theta-1.6+i*3.2/110,q=cord(j,a)
+ g.lineTo(q.x,q.y-15*q.f)
+ }
+ g.strokeStyle='#081f27';g.lineWidth=4;g.stroke();g.strokeStyle='#c59743';g.lineWidth=1.4;g.stroke()
+ }
+ for(let b of balls){
+ let {x,y,z,f}=project(b.a,b.y*.35+27,b.y)
+ if(z<0)continue
+ line(g,x,y-18,x,y-9,'#fad46f',6)
+ bead(x,y,13*f,b.col)
+ }
+ for(let l of lamps)l.pos=cord(l.j,l.a)
+ for(let l of [...lamps].sort((a,b)=>Number(a.off)-Number(b.off)||a.pos.z-b.pos.z))if(l.pos.z>=0)bulb(l)
+ glow(g,0,1,76,'#ffc038')
+ for(let i=0;i<10;i++){
+ let a=i*tau/10,b=a+tau/10,r=i%2?23:52,R=i%2?52:23
+ g.beginPath();g.moveTo(0,0);g.lineTo(sin(a)*r,-cos(a)*r);g.lineTo(sin(b)*R,-cos(b)*R);g.closePath()
+ g.fillStyle=i%2?'#ff9b16':'#ffe66e';g.fill();g.strokeStyle='#ffe68d';g.lineWidth=1;g.stroke()
+ }
+ glow(g,0,0,35,'#fff5b4')
+ dirty=false
+}
+function progress(){
+ $('bulbs').innerHTML=Array.from({length:5},(_,i)=>i<fixed?'<i class="on"></i>':'<i></i>').join('')
+ $('count').textContent=fixed+' / 5'
+}
+function reset(){
+ if(ac){ac.close();ac=null}
+ won=false;fixed=0;theta=target=0;flash=drag=null;main.className=''
+ title.innerHTML='Зажги <em>ёлку!</em>';msg.textContent=intro
+ let offset=turn++?random()*tau:0
+ for(let l of lamps)l.off=false
+ broken=[1,4,2,5,3].map((j,i)=>{
+ let a=offset+i*tau/5-.28
+ let l=lamps.filter(q=>q.j===j).sort((u,v)=>cos(v.a-a)-cos(u.a-a))[0]
+ l.off=true;return l
+ })
+ progress();resize()
+}
+function finish(){
+ won=true;main.className='win';title.innerHTML='С Днём <em>энергетика!</em>'
+ msg.textContent='Пусть ваш свет согревает целый город! — Джек Энерджи'
+ ;[523,659,784,1047,880,988,1047,1319].forEach((n,i)=>tone(n,.7,.15+i*.16))
+ resize()
+}
+function tap(x,y){
+ if(won)return
+ let dist=l=>Math.hypot(X+l.pos.x*S-x,Y+l.pos.y*S-y)
+ let l=broken.filter(l=>l.off&&l.pos.z>=0).sort((a,b)=>dist(a)-dist(b))[0]
+ if(!l||dist(l)>Math.max(23,23*S)){tone(260,.09);return}
+ l.off=false;fixed++;progress();dirty=true
+ flash={l,t:performance.now()};tone(520+fixed*70,.28);tone(780+fixed*70,.3,.085)
+ if(fixed===5)finish()
+}
+cv.onpointerdown=e=>{
+ if(drag||e.button!==0)return
+ cv.setPointerCapture(e.pointerId);target=theta;drag={id:e.pointerId,x:e.clientX,y:e.clientY,a:theta,m:false}
+}
+cv.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return
+ let dx=e.clientX-drag.x
+ if(Math.hypot(dx,e.clientY-drag.y)>6)drag.m=true
+ if(drag.m){theta=target=drag.a+dx/(S*184);dirty=true}
+}
+cv.onpointerup=e=>{
+ if(drag?.id!==e.pointerId)return
+ if(!drag.m)tap(e.clientX,e.clientY)
+ drag=null
+}
+cv.onpointercancel=()=>drag=null
+$('reset').onclick=$('again').onclick=reset
+$('left').onclick=()=>target-=tau/8
+$('right').onclick=()=>target+=tau/8
+window.onkeydown=e=>{if(e.key==='ArrowLeft')$('left').click();if(e.key==='ArrowRight')$('right').click()}
+const flakes=Array.from({length:220},()=>[random(),random(),random()+.25])
+function loop(t){
+ let dt=Math.min(50,t-prev);prev=t
+ if(Math.abs(target-theta)>.0001){theta+=(target-theta)*(1-Math.exp(-dt/86));dirty=true}
+ if(dirty)render()
+ c.clearRect(0,0,W,H);c.drawImage(tree,0,0,W,H)
+ if(flash){
+ let u=(t-flash.t)/670
+ if(u>1)flash=null
+ else{
+ let {x,y}=flash.l.pos
+ for(let j=0;j<18;j++){
+ let a=j*2.4,r=(40+j*2)*u*S
+ oval(c,X+x*S+cos(a)*r,Y+y*S+sin(a)*r,3*(1-u),3*(1-u),'#ffe676')
+ }
+ }
+ }
+ if(won)for(let l of lamps)if(l.pos.z>0)glow(c,X+l.pos.x*S,Y+l.pos.y*S,(18+10*sin(t*.004+l.i))*S,l.col)
+ for(let i=0;i<(won?220:36);i++){
+ let [x,y,z]=flakes[i]
+ oval(c,x*W+18*sin(t*.001+i),(y+t*z*.000086)%1*H,z*2,z*2,'#ffffffaa')
+ }
+ requestAnimationFrame(loop)
+}
+window.onresize=resize;reset();requestAnimationFrame(loop)
+</script></html>
+
